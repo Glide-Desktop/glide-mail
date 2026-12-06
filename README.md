@@ -9,6 +9,8 @@ Messages are stored locally in `$XDG_DATA_HOME/glide-mail/mail.sqlite3`
 (or `~/.local/share/glide-mail/mail.sqlite3`), with private filesystem
 permissions. The database is not encrypted. Imported files are copied, not moved;
 identical files are imported only once. Inbox and archive survive restarts.
+The sidebar offers unified mailboxes and a separate local account with its own
+folders. Existing local messages migrate into that account automatically.
 Messages are displayed as plain text; HTML, remote images, scripts, links and
 attachments are not rendered or executed. Nothing is uploaded or sent.
 

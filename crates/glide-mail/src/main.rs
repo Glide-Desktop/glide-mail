@@ -7,15 +7,22 @@ use glide_sdk::prelude::*;
 use glide_sdk::widget::{self as ui, SidebarItem};
 use glide_sdk::{Chrome, iced};
 
-use store::{Folder, Store, StoredMail};
+use store::{Account, Folder, Snapshot, Store, StoredMail};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Scope {
+    Shared,
+    Account(i64),
+}
 
 #[derive(Debug, Clone)]
 enum Event {
     Open,
     Chosen(Chosen),
-    Loaded(Result<Vec<StoredMail>, String>),
+    Loaded(Result<Snapshot, String>),
     Select(i64),
-    Folder(Folder),
+    Folder(Scope, Folder),
+    Account(i64),
     Move(i64, Folder),
     Search(String),
     CopyCode(String),
@@ -23,9 +30,11 @@ enum Event {
 
 struct MailApp {
     messages: Vec<StoredMail>,
+    accounts: Vec<Account>,
     selected: Option<i64>,
     search: String,
     folder: Folder,
+    scope: Scope,
     busy: bool,
 }
 
@@ -34,7 +43,15 @@ impl App for MailApp {
 
     fn new(_: &mut Shell<Event>) -> (Self, Task<Event>) {
         (
-            Self { messages: Vec::new(), selected: None, search: String::new(), folder: Folder::Inbox, busy: true },
+            Self {
+                messages: Vec::new(),
+                accounts: Vec::new(),
+                selected: None,
+                search: String::new(),
+                folder: Folder::Inbox,
+                scope: Scope::Shared,
+                busy: true,
+            },
             load(|_| Ok(())),
         )
     }
@@ -77,17 +94,26 @@ impl App for MailApp {
             Event::Loaded(result) => {
                 self.busy = false;
                 match result {
-                    Ok(messages) => self.messages = messages,
+                    Ok(snapshot) => {
+                        self.messages = snapshot.messages;
+                        self.accounts = snapshot.accounts;
+                    }
                     Err(error) => shell.toast(error),
                 }
-                if !self.messages.iter().any(|item| Some(item.id) == self.selected && item.folder == self.folder) {
-                    self.selected = self.messages.iter().find(|item| item.folder == self.folder).map(|item| item.id);
+                if !self.messages.iter().any(|item| Some(item.id) == self.selected && self.includes(item)) {
+                    self.selected = self.messages.iter().find(|item| self.includes(item)).map(|item| item.id);
                 }
             }
             Event::Select(id) => self.selected = Some(id),
-            Event::Folder(folder) => {
+            Event::Folder(scope, folder) => {
+                self.scope = scope;
                 self.folder = folder;
-                self.selected = self.messages.iter().find(|item| item.folder == folder).map(|item| item.id);
+                self.selected = self.messages.iter().find(|item| self.includes(item)).map(|item| item.id);
+            }
+            Event::Account(id) => {
+                self.scope = Scope::Account(id);
+                self.folder = Folder::Inbox;
+                self.selected = self.messages.iter().find(|item| self.includes(item)).map(|item| item.id);
             }
             Event::Move(id, folder) => {
                 if !self.busy {
@@ -104,7 +130,7 @@ impl App for MailApp {
     fn view<'a>(&'a self, shell: &'a Shell<Event>) -> Element<'a, Event> {
         let paint = shell.paint();
         let mut navigation = vec![
-            container(ui::text(shell.t("СКРИНЬКИ", "MAILBOXES"), TextStyle::MICRO).color(paint.fg_3()))
+            container(ui::text(shell.t("СПІЛЬНІ СКРИНЬКИ", "UNIFIED MAILBOXES"), TextStyle::MICRO).color(paint.fg_3()))
                 .padding([SP4, SP2])
                 .into(),
         ];
@@ -114,11 +140,43 @@ impl App for MailApp {
             navigation.push(
                 SidebarItem::new(paint, label)
                     .glyph(Icon::Folder)
-                    .selected(self.folder == folder)
-                    .current(self.folder == folder)
-                    .on_press(Some(Event::Folder(folder)))
+                    .selected(self.folder == folder && self.scope == Scope::Shared)
+                    .current(self.folder == folder && self.scope == Scope::Shared)
+                    .on_press(Some(Event::Folder(Scope::Shared, folder)))
                     .into(),
             );
+        }
+        navigation.push(
+            container(ui::text(shell.t("ОБЛІКОВІ ЗАПИСИ", "ACCOUNTS"), TextStyle::MICRO).color(paint.fg_3()))
+                .padding([SP4, SP2])
+                .into(),
+        );
+        for account in &self.accounts {
+            let label = if account.provider == "local" {
+                shell.t("Локальні листи", "Local messages")
+            } else {
+                &account.name
+            };
+            navigation.push(
+                SidebarItem::new(paint, label).glyph(Icon::Folder).on_press(Some(Event::Account(account.id))).into(),
+            );
+            if self.scope == Scope::Account(account.id) {
+                for (folder, label) in
+                    [(Folder::Inbox, shell.t("Вхідні", "Inbox")), (Folder::Archive, shell.t("Архів", "Archive"))]
+                {
+                    navigation.push(
+                        container(
+                            SidebarItem::new(paint, label)
+                                .glyph(Icon::Folder)
+                                .selected(self.folder == folder)
+                                .current(self.folder == folder)
+                                .on_press(Some(Event::Folder(Scope::Account(account.id), folder))),
+                        )
+                        .padding(Padding { left: SP4, ..Padding::ZERO })
+                        .into(),
+                    );
+                }
+            }
         }
         let sidebar = ui::sidebar(paint, 208.0, navigation);
         let heading = ui::text(
@@ -137,7 +195,7 @@ impl App for MailApp {
         );
         let query = self.search.to_lowercase();
         let mut items = column![heading, search].spacing(SP3).padding(SP4);
-        for item in self.messages.iter().filter(|item| item.folder == self.folder && item.mail.matches(&query)) {
+        for item in self.messages.iter().filter(|item| self.includes(item) && item.mail.matches(&query)) {
             items = items.push(
                 SidebarItem::new(paint, item.mail.subject.clone())
                     .selected(self.selected == Some(item.id))
@@ -148,7 +206,7 @@ impl App for MailApp {
         let list = container(scrollable(items).height(Fill)).width(300).height(Fill);
         let reader: Element<'_, Event> = match self
             .selected
-            .and_then(|id| self.messages.iter().find(|item| item.id == id))
+            .and_then(|id| self.messages.iter().find(|item| item.id == id && self.includes(item)))
         {
             None => ui::empty_state(
                 paint,
@@ -206,6 +264,12 @@ impl App for MailApp {
     }
 }
 
+impl MailApp {
+    fn includes(&self, item: &StoredMail) -> bool {
+        item.folder == self.folder && (self.scope == Scope::Shared || self.scope == Scope::Account(item.account_id))
+    }
+}
+
 fn load(operation: impl FnOnce(&mut Store) -> Result<(), String> + Send + 'static) -> Task<Event> {
     let (sender, receiver) = iced::futures::channel::oneshot::channel();
     let result = std::thread::Builder::new().name("glide-mail-load".into()).spawn(move || {
@@ -229,4 +293,34 @@ fn main() -> iced::Result {
             .single_instance("org.glide.Mail")
             .chrome(Chrome::Standard),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn unified_and_account_folders_select_only_matching_messages() {
+        let mail = message::Mail::parse(PathBuf::from("test.eml"), b"Subject: Hi\r\n\r\nHello").unwrap();
+        let items = [
+            StoredMail { id: 1, account_id: 1, folder: Folder::Inbox, mail: mail.clone() },
+            StoredMail { id: 2, account_id: 2, folder: Folder::Inbox, mail: mail.clone() },
+            StoredMail { id: 3, account_id: 1, folder: Folder::Archive, mail },
+        ];
+        let mut app = MailApp {
+            messages: items.to_vec(),
+            accounts: Vec::new(),
+            selected: None,
+            search: String::new(),
+            folder: Folder::Inbox,
+            scope: Scope::Shared,
+            busy: false,
+        };
+        assert_eq!(app.messages.iter().filter(|item| app.includes(item)).count(), 2);
+        app.scope = Scope::Account(1);
+        assert_eq!(app.messages.iter().filter(|item| app.includes(item)).map(|item| item.id).collect::<Vec<_>>(), [1]);
+        app.folder = Folder::Archive;
+        assert_eq!(app.messages.iter().filter(|item| app.includes(item)).map(|item| item.id).collect::<Vec<_>>(), [3]);
+    }
 }

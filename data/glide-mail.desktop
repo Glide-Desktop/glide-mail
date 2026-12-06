@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Glide Mail
+Name[uk]=Пошта
+Comment=Read mail in Glide
+Comment[uk]=Читайте пошту в Glide
+Exec=glide-mail
+Icon=glide-mail
+Terminal=false
+Categories=Network;Email;
+StartupWMClass=glide-mail

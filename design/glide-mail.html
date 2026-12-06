@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пошта — Glide</title>
+<style>
+/* Meridian v3: Structured Calm. Semantic surface and spacing tokens. */
+:root{--win:#f3f2ef;--view:#fff;--side:#eceae6;--bar:#fbfaf8;--card:#fff;--sunken:#e8e6e2;--fg:#1b1a17;--fg2:rgba(27,26,23,.66);--fg3:rgba(27,26,23,.44);--line:rgba(27,26,23,.10);--line2:rgba(27,26,23,.17);--fill:rgba(27,26,23,.05);--fill2:rgba(27,26,23,.09);--accent:#2f6fd0;--accent-text:#1f56a8;--accent-soft:#d9e6fb;--accent-ink:#163e79;--ok:#1c7a4c;--ok-soft:#dcf0e5;--shadow:0 0 0 1px rgba(27,26,23,.07),0 6px 14px rgba(27,26,23,.10),0 26px 60px rgba(27,26,23,.22)}
+[data-theme=dark]{--win:#1c1b1e;--view:#161518;--side:#232227;--bar:#29282d;--card:#29282d;--sunken:#121114;--fg:#f2f0ed;--fg2:rgba(242,240,237,.68);--fg3:rgba(242,240,237,.46);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.15);--fill:rgba(255,255,255,.07);--fill2:rgba(255,255,255,.12);--accent-text:#5b9bec;--accent-soft:rgba(91,155,236,.20);--accent-ink:#a7c8f6;--ok:#62d69b;--ok-soft:rgba(98,214,155,.16);--shadow:0 0 0 1px rgba(255,255,255,.1),0 8px 16px rgba(0,0,0,.5),0 32px 68px rgba(0,0,0,.6)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Adwaita Sans",Cantarell,"Noto Sans",sans-serif;color:var(--fg)}body{background:#cdd5df;background-image:radial-gradient(ellipse at 13% 10%,#dbe5ee 0,transparent 46%),radial-gradient(ellipse at 88% 90%,#b5c4d5 0,transparent 44%),linear-gradient(130deg,#dee3e8,#c4d0de);padding:clamp(16px,3vw,42px);min-height:100dvh;display:grid;place-items:center}button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.38;cursor:default}.icon{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.window{width:min(1440px,100%);height:min(840px,calc(100dvh - 84px));min-height:620px;background:var(--view);border-radius:12px;box-shadow:var(--shadow);display:flex;overflow:hidden;position:relative}.sidebar{width:228px;flex:none;background:var(--side);display:flex;flex-direction:column;border-right:1px solid var(--line)}.side-top{height:60px;display:flex;align-items:center;gap:10px;padding:0 16px}.app-icon{width:32px;height:32px;border-radius:9px;background:linear-gradient(145deg,#78b3fa,#2764c3);display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 1px #ffffff70,0 2px 4px #264b7d25}.app-icon .icon{width:20px;height:20px;stroke-width:1.9}.app-title{font-size:14px;font-weight:700}.app-sub{font-size:10px;color:var(--fg2);margin-top:2px}.side-scroll{padding:8px 10px;overflow:auto;flex:1}.group-label{font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--fg3);padding:22px 10px 8px}.side-row{display:flex;align-items:center;width:100%;height:34px;border:0;background:transparent;border-radius:8px;padding:0 10px;gap:10px;text-align:left;font-size:13px;color:var(--fg);white-space:nowrap}.side-row .icon{width:17px;height:17px;color:var(--fg2)}.side-row:hover,.icon-btn:hover,.ghost:hover{background:var(--fill2)}.side-row.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:650}.side-row.active .icon{color:var(--accent-text)}.side-row .count{margin-left:auto;color:var(--fg2);font-size:11px;font-variant-numeric:tabular-nums}.side-row.active .count{color:var(--accent-ink)}.side-bottom{padding:12px 10px;border-top:1px solid var(--line)}.account-btn{height:auto;min-height:45px}.account-mark{height:27px;width:27px;border-radius:50%;display:grid;place-items:center;background:#d8d2c8;color:#615a50;font-weight:700;font-size:11px;flex:none}.account-text{overflow:hidden}.account-text strong,.account-text small{display:block;overflow:hidden;text-overflow:ellipsis}.account-text strong{font-size:12px}.account-text small{font-size:10px;color:var(--fg2);font-weight:400;margin-top:2px}.chev{margin-left:auto;color:var(--fg3)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.toolbar{height:60px;flex:none;background:var(--bar);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 18px;gap:8px}.toolbar-title{font-weight:700;font-size:14px;white-space:nowrap}.toolbar .spacer{flex:1}.tool-sep{height:22px;width:1px;background:var(--line);margin:0 5px}.icon-btn{display:inline-grid;place-items:center;width:34px;height:34px;border:0;background:transparent;color:var(--fg2);border-radius:8px}.icon-btn.active{color:var(--accent-text);background:var(--accent-soft)}.compose-btn,.primary,.secondary{border:0;border-radius:8px;height:34px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:12px;font-weight:650}.compose-btn,.primary{background:var(--accent);color:white;box-shadow:0 1px 2px #0002}.compose-btn:hover,.primary:hover{background:#245fbd}.secondary{background:var(--fill);color:var(--fg)}.secondary:hover{background:var(--fill2)}.toolbar-search{display:flex;align-items:center;gap:7px;background:var(--fill);height:34px;border-radius:8px;padding:0 10px;width:195px;color:var(--fg2)}.toolbar-search .icon{width:16px;height:16px}.toolbar-search input{border:0;background:none;outline:none;width:100%;color:var(--fg);font-size:12px}.toolbar-search kbd{font-size:10px;color:var(--fg3);white-space:nowrap}.content{display:flex;flex:1;min-height:0}.list-pane{width:342px;flex:none;border-right:1px solid var(--line);background:var(--bar);display:flex;flex-direction:column;min-height:0}.list-head{padding:22px 20px 12px}.eyebrow{font-size:10px;font-weight:700;color:var(--fg3);letter-spacing:.09em;text-transform:uppercase}.list-heading{display:flex;align-items:baseline;justify-content:space-between;margin-top:8px}.list-heading h1{font-size:22px;letter-spacing:-.035em;margin:0;font-weight:700}.list-heading span{font-size:11px;color:var(--fg2)}.filters{display:flex;gap:5px;padding:4px 16px 12px}.filter{border:0;border-radius:6px;padding:6px 10px;background:transparent;color:var(--fg2);font-size:11px;font-weight:600}.filter:hover{background:var(--fill)}.filter.active{background:var(--fill2);color:var(--fg)}.messages{overflow:auto;flex:1;padding:0 8px 12px}.message{width:100%;border:0;background:transparent;text-align:left;padding:12px 12px 12px 22px;border-radius:8px;position:relative;color:var(--fg);display:block}.message:hover{background:var(--fill)}.message.selected{background:var(--accent-soft)}.message.unread:before{content:"";position:absolute;left:9px;top:18px;width:6px;height:6px;border-radius:50%;background:var(--accent)}.msg-top{display:flex;align-items:baseline;gap:8px}.sender{font-size:12.5px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msg-time{margin-left:auto;white-space:nowrap;font-size:10.5px;color:var(--fg2);font-variant-numeric:tabular-nums}.subject{font-size:12px;font-weight:600;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.snippet{font-size:11.5px;color:var(--fg2);line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.msg-flags{display:flex;gap:6px;margin-top:7px;align-items:center;font-size:10px;color:var(--fg2)}.tiny-tag{background:var(--fill2);border-radius:4px;padding:3px 5px;color:var(--fg2);font-size:9.5px;font-weight:650}.tiny-tag.code{background:var(--view);color:var(--accent-text)}.list-empty{padding:40px 20px;text-align:center;color:var(--fg2);font-size:12px;line-height:1.6}
+.reader{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--view)}.reader-actions{height:54px;flex:none;display:flex;align-items:center;padding:0 22px;gap:4px;border-bottom:1px solid var(--line)}.reader-actions .spacer{flex:1}.reader-scroll{overflow:auto;flex:1}.letter{max-width:720px;margin:0 auto;padding:38px clamp(24px,5vw,64px) 48px}.letter-category{color:var(--accent-text);font-size:10px;letter-spacing:.07em;font-weight:700;text-transform:uppercase}.letter h2{font-size:26px;line-height:1.22;letter-spacing:-.035em;margin:12px 0 22px;font-weight:700}.person{display:flex;gap:12px;align-items:center}.avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:13px;font-weight:700;background:#e1e9f4;color:#315989;flex:none}.person-name{font-size:12px;font-weight:700}.person-meta{font-size:11px;color:var(--fg2);margin-top:5px}.person-date{margin-left:auto;align-self:flex-start;font-size:11px;color:var(--fg2);white-space:nowrap}.letter-line{height:1px;background:var(--line);margin:24px 0}.privacy{display:flex;gap:9px;align-items:center;font-size:11px;color:var(--fg2);background:var(--fill);border-radius:8px;padding:10px 12px;margin-bottom:22px;line-height:1.4}.privacy .icon{width:15px;height:15px}.mail-frame{width:100%;height:250px;border:0;display:block;color-scheme:light}.code-card{border:1px solid var(--line);background:var(--bar);border-radius:12px;padding:15px 16px;display:flex;align-items:center;gap:12px;margin-top:24px}.code-icon{width:36px;height:36px;display:grid;place-items:center;background:var(--accent-soft);border-radius:8px;color:var(--accent-text)}.code-info{flex:1;min-width:0}.code-info strong{font-size:12px;display:block}.code-info small{display:block;font-size:10.5px;color:var(--fg2);margin-top:4px}.code-value{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;letter-spacing:.08em}.reply-row{display:flex;gap:8px;margin-top:28px}.empty-reader{margin:auto;text-align:center;color:var(--fg2);font-size:13px}.empty-reader .icon{width:36px;height:36px;opacity:.35;margin-bottom:12px}.statusbar{height:30px;flex:none;border-top:1px solid var(--line);background:var(--bar);display:flex;align-items:center;padding:0 14px;gap:7px;color:var(--fg2);font-size:10px}.status-dot{width:6px;height:6px;border-radius:50%;background:var(--ok)}.statusbar .spacer{flex:1}.demo-badge{font-weight:650;color:var(--accent-text)}
+.overlay{position:absolute;inset:0;background:rgba(20,22,28,.30);display:grid;place-items:center;z-index:10;padding:20px}.overlay[hidden]{display:none}.dialog{width:min(480px,100%);max-height:min(710px,95%);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px #0003;padding:24px}.dialog-head{display:flex;align-items:flex-start;gap:10px}.dialog-head h2{font-size:19px;letter-spacing:-.03em;margin:0}.dialog-head p{font-size:12px;line-height:1.5;color:var(--fg2);margin:7px 0 0}.dialog-head .icon-btn{margin:-7px -7px 0 auto}.dialog-section{margin-top:24px}.dialog-section h3{font-size:12px;margin:0 0 9px}.provider{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:12px;margin-top:8px}.provider:hover{background:var(--fill)}.provider-logo{width:32px;height:32px;border-radius:8px;background:var(--fill);display:grid;place-items:center;font-weight:750;font-size:15px;color:var(--accent-text)}.provider strong,.provider small{display:block}.provider strong{font-size:12px}.provider small{font-size:11px;color:var(--fg2);margin-top:4px}.provider .icon{margin-left:auto;color:var(--fg3)}.note{font-size:11px;line-height:1.55;color:var(--fg2);padding:12px;background:var(--fill);border-radius:8px;margin-top:16px}.setting{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.setting span{flex:1}.setting strong,.setting small{display:block}.setting strong{font-size:12px}.setting small{font-size:11px;line-height:1.45;color:var(--fg2);margin-top:4px}.switch{appearance:none;width:34px;height:20px;border-radius:20px;background:var(--fill2);position:relative;cursor:pointer;flex:none}.switch:after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 1px 3px #0003;transition:transform 200ms cubic-bezier(.2,.8,.2,1)}.switch:checked{background:var(--accent)}.switch:checked:after{transform:translateX(14px)}.form-field{display:block;margin-top:14px;font-size:11px;font-weight:650}.form-field input,.form-field textarea{display:block;width:100%;margin-top:6px;background:var(--view);border:1px solid var(--line2);border-radius:8px;padding:10px;color:var(--fg);font-size:13px}.form-field textarea{min-height:160px;resize:vertical}.dialog-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}.toast{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);background:#26251f;color:#f7f6f3;border-radius:8px;padding:11px 16px;box-shadow:0 4px 18px #0003;font-size:12px;z-index:20;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}.toast[hidden]{display:none}.mobile-back{display:none}
+[data-account-folder]{padding-left:28px}
+/* Meridian motion: t1 120 ms, t2 200 ms, t3 320 ms. */
+@keyframes appear{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes appear-side{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes veil-out{from{opacity:1}to{opacity:0}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dialog-out{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.side-row,.message,.filter,.icon-btn,.compose-btn,.primary,.secondary,.provider{transition:background-color 200ms cubic-bezier(.2,.8,.2,1),color 200ms cubic-bezier(.2,.8,.2,1),transform 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms cubic-bezier(.2,.8,.2,1)}
+.side-row:active,.message:active,.filter:active,.icon-btn:active,.compose-btn:active,.primary:active,.secondary:active,.provider:active{transform:scale(.94)}
+.toolbar-search,.form-field input,.form-field textarea{transition:background-color 200ms cubic-bezier(.2,.8,.2,1),border-color 200ms cubic-bezier(.2,.8,.2,1),box-shadow 200ms cubic-bezier(.2,.8,.2,1)}
+.toolbar-search:focus-within{background:var(--view);box-shadow:0 0 0 2px var(--accent)}
+.message{animation:appear 420ms cubic-bezier(.2,.8,.2,1) both}
+[data-account-folder]{animation:appear-side 420ms cubic-bezier(.2,.8,.2,1) both}
+.letter,.empty-reader{animation:appear 420ms cubic-bezier(.2,.8,.2,1) both}
+.overlay:not([hidden]){animation:veil-in 320ms cubic-bezier(.2,.8,.2,1) both}
+.overlay:not([hidden]) .dialog{animation:dialog-in 420ms cubic-bezier(.2,.8,.2,1) both}
+.overlay.closing{animation:veil-out 320ms cubic-bezier(.2,.8,.2,1) both;pointer-events:none}
+.overlay.closing .dialog{animation:dialog-out 320ms cubic-bezier(.2,.8,.2,1) both}
+.toast:not([hidden]){animation:toast-in 320ms cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:no-preference){.message:nth-child(2){animation-delay:45ms}.message:nth-child(3){animation-delay:90ms}.message:nth-child(4){animation-delay:135ms}.message:nth-child(5){animation-delay:180ms}.message:nth-child(n+6){animation-delay:225ms}[data-account-folder]:nth-child(3){animation-delay:45ms}[data-account-folder]:nth-child(4){animation-delay:90ms}}
+@media(max-width:1050px){.sidebar{width:194px}.list-pane{width:300px}.toolbar-search{width:155px}.letter{padding-left:28px;padding-right:28px}}
+@media(max-width:760px){body{padding:0;display:block;background:var(--view)}.window{width:100%;height:100dvh;min-height:0;border-radius:0;box-shadow:none}.sidebar{width:60px}.side-top{justify-content:center;padding:0}.side-top .brand,.side-row .label,.side-row .count,.group-label,.account-text,.chev{display:none}.side-scroll{padding:8px}.side-row,[data-account-folder]{justify-content:center;padding:0}.side-bottom{padding:10px 8px}.account-btn{min-height:36px}.toolbar{padding:0 10px}.toolbar-title{display:none}.toolbar-search{width:auto;flex:1}.toolbar-search kbd{display:none}.compose-btn span{display:none}.list-pane{width:100%;border-right:0}.reader{display:none}.window.reading .list-pane{display:none}.window.reading .reader{display:flex}.mobile-back{display:inline-grid}.letter{padding:28px 22px}.letter h2{font-size:23px}.statusbar{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="window" id="app">
+  <aside class="sidebar" aria-label="Поштові скриньки">
+    <div class="side-top"><div class="app-icon" data-icon="mail"></div><div class="brand"><div class="app-title">Пошта</div><div class="app-sub">GLIDE MAIL</div></div></div>
+    <div class="side-scroll">
+      <div class="group-label">Спільні скриньки</div>
+      <nav id="navigation"></nav>
+      <div class="group-label">Облікові записи</div>
+      <div id="accounts"></div>
+      <button class="side-row" data-action="accounts" title="Додати обліковий запис"><span data-icon="plus"></span><span class="label">Додати запис</span></button>
+    </div>
+    <div class="side-bottom"><button class="side-row account-btn" data-action="settings" title="Налаштування"><span class="account-mark">G</span><span class="account-text"><strong>Glide Mail</strong><small>Налаштування</small></span><span class="chev" data-icon="settings"></span></button></div>
+  </aside>
+  <section class="main">
+    <header class="toolbar">
+      <button class="icon-btn mobile-back" data-action="back" title="До списку" aria-label="До списку"><span data-icon="arrow-left"></span></button>
+      <span class="toolbar-title">Пошта</span><div class="tool-sep"></div>
+      <button class="icon-btn" data-action="sync" title="Перевірити пошту" aria-label="Перевірити пошту"><span data-icon="refresh"></span></button>
+      <div class="spacer"></div>
+      <label class="toolbar-search"><span data-icon="search"></span><input id="search" type="search" placeholder="Пошук пошти" aria-label="Пошук пошти"><kbd>⌘ K</kbd></label>
+      <button class="compose-btn" data-action="compose" title="Написати листа"><span data-icon="edit"></span><span>Написати</span></button>
+    </header>
+    <div class="content">
+      <section class="list-pane" aria-label="Список листів">
+        <div class="list-head"><div class="eyebrow">Ваша пошта</div><div class="list-heading"><h1 id="folder-title">Вхідні</h1><span id="message-count"></span></div></div>
+        <div class="filters" role="group" aria-label="Фільтр листів"><button class="filter active" data-filter="all">Усі</button><button class="filter" data-filter="unread">Непрочитані</button><button class="filter" data-filter="attachments">З вкладеннями</button></div>
+        <div class="messages" id="messages"></div>
+      </section>
+      <section class="reader" id="reader" aria-label="Вміст листа"></section>
+    </div>
+  </section>
+  <div class="overlay" id="overlay" hidden></div><div class="toast" id="toast" role="status" hidden></div>
+</main>
+<script>
+const paths={
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>',inbox:'<path d="M4 5h16l2 10v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-3L4 5Z"/><path d="M2 15h6l1.5 2h5l1.5-2h6"/>',
+ star:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',send:'<path d="m21 3-7.5 18-3-7.5L3 10.5 21 3ZM21 3 10.5 13.5"/>',
+ draft:'<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/>',archive:'<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11h14V8M10 12h4"/>',
+ trash:'<path d="M4 7h16M10 4h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l1.4-1.1-1.5-2.6-1.7.5a7 7 0 0 0-1.7-1L15 5h-3l-.5 1.8a7 7 0 0 0-1.7 1l-1.7-.5-1.5 2.6L8 11a7 7 0 0 0 0 2l-1.4 1.1 1.5 2.6 1.7-.5a7 7 0 0 0 1.7 1L12 19h3l.4-1.8a7 7 0 0 0 1.7-1l1.7.5 1.5-2.6-1.4-1.1a7 7 0 0 0 .1-1Z"/>',
+ refresh:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.5-2"/>',search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+ edit:'<path d="m4 20 4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4ZM14 7l3 3"/>',reply:'<path d="m9 8-5 4 5 4M4 12h10a6 6 0 0 1 6 6"/>',
+ forward:'<path d="m15 8 5 4-5 4M20 12H10a6 6 0 0 0-6 6"/>',more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+ shield:'<path d="M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',copy:'<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+ clip:'<path d="m8 12 6-6a4 4 0 0 1 6 6l-8 8a6 6 0 0 1-8-8l8-8"/><path d="m8 16 8-8"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',chevron:'<path d="m9 6 6 6-6 6"/>','arrow-left':'<path d="m14 6-6 6 6 6M8 12h12"/>',code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',check:'<path d="m5 12 4 4L19 6"/>'
+};
+function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{const p=paths[el.dataset.icon];if(p)el.innerHTML=`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`})}
+const initial=[
+ {id:1,from:'Figma',email:'no-reply@figma.com',avatar:'F',subject:'Ваш код підтвердження Figma',time:'10:42',date:'Сьогодні, 10:42',snippet:'Використайте цей код, щоб завершити вхід у свій обліковий запис.',html:'<p>Вітаємо!</p><p>Ми отримали запит на вхід у ваш обліковий запис Figma. Використайте код підтвердження нижче, щоб продовжити:</p><p><strong>482 916</strong></p><p>Код дійсний протягом 10 хвилин. Якщо це були не ви, просто проігноруйте цей лист.</p><p>До зустрічі,<br>Команда Figma</p>',unread:true,star:false,folder:'inbox',account:'Особиста',category:'Безпека облікового запису'},
+ {id:2,from:'Олександра Бойко',email:'oleksandra@example.com',avatar:'ОБ',subject:'Дещо про наші плани на вихідні',time:'09:18',date:'Сьогодні, 09:18',snippet:'Привіт! Знайшла те саме місце, про яке тобі розповідала. Здається, воно ідеальне...',html:'<p>Привіт!</p><p>Знайшла те саме місце, про яке тобі розповідала. Здається, воно ідеальне для нашої маленької подорожі.</p><p>Подивись, коли матимеш хвилинку. Дуже хочеться нарешті вибратися за місто!</p><p>Обіймаю,<br>Олександра</p>',unread:true,star:true,folder:'inbox',account:'Особиста'},
+ {id:3,from:'Notion',email:'team@notion.so',avatar:'N',subject:'Your week, in one place',time:'Вчора',date:'Вчора, 18:24',snippet:'A little space for all the things you want to make happen this week.',html:'<p>Hi there,</p><p>A little space for all the things you want to make happen this week.</p><p>Make room for your best work.</p><p>The Notion team</p>',unread:true,star:false,folder:'inbox',account:'Робота'},
+ {id:4,from:'Команда Glide',email:'team@glide.example',avatar:'G',subject:'Макети для наступного обговорення',time:'Вчора',date:'Вчора, 15:06',snippet:'Зібрали останні екрани в один файл. Залишайте коментарі до п’ятниці.',html:'<p>Привіт, командо!</p><p>Зібрали останні екрани в один файл. Залишайте коментарі до п’ятниці — обговоримо їх на наступній зустрічі.</p><p>Дякую!</p>',unread:false,star:false,folder:'inbox',account:'Робота',attachment:'Meridian-review.pdf'},
+ {id:5,from:'Linear',email:'updates@linear.app',avatar:'L',subject:'A quieter way to plan',time:'Пн',date:'Понеділок, 11:30',snippet:'A few improvements to help your team stay focused on what matters.',html:'<p>Hey there,</p><p>A few improvements to help your team stay focused on what matters.</p><p>Thanks for building with us,<br>Linear</p>',unread:false,star:false,folder:'inbox',account:'Робота'},
+ {id:6,from:'Книгарня Сенс',email:'hello@example.com',avatar:'С',subject:'Історії, які варто взяти з собою',time:'Нд',date:'Неділя, 12:02',snippet:'Наша добірка книжок для неспішних ранків та довгих подорожей.',html:'<p>Вітаємо!</p><p>Наша добірка книжок для неспішних ранків та довгих подорожей уже чекає на вас.</p><p>З любов’ю до книжок,<br>Сенс</p>',unread:false,star:false,folder:'inbox',account:'Особиста'},
+ {id:7,from:'Ви',email:'you@example.com',avatar:'В',subject:'Дякую за зустріч',time:'Пт',date:'П’ятниця, 14:10',snippet:'Дякую за розмову! Надсилаю короткий підсумок.',html:'<p>Дякую за розмову! Надсилаю короткий підсумок.</p>',unread:false,star:false,folder:'sent',account:'Особиста'}
+];
+const folders=[['inbox','inbox','Вхідні'],['starred','star','Позначені'],['sent','send','Надіслані'],['drafts','draft','Чернетки'],['archive','archive','Архів'],['trash','trash','Кошик']];
+const state={messages:structuredClone(initial),folder:'inbox',filter:'all',selected:1,query:'',account:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function extractCode(text){
+ const matches=[...text.matchAll(/(?:код(?: підтвердження| перевірки| доступу| входу)?|verification code|security code|one.time code|passcode|otp)[^\d]{0,80}(\d{3}[ -]?\d{3}|\d{4,8})(?!\d)/giu)];
+ if(matches.length!==1)return null;
+ return matches[0][1].replace(/[ -]/g,'');
+}
+// Untrusted email is rendered in a scriptless, opaque sandbox with network access denied.
+function safeMail(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const allowed=new Set(['P','BR','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','DIV','SPAN','H1','H2','H3','TABLE','TBODY','THEAD','TR','TD','TH','HR']);
+ function clean(node){
+   if(node.nodeType===Node.TEXT_NODE)return esc(node.nodeValue);
+   if(node.nodeType!==Node.ELEMENT_NODE)return '';
+   if(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','FORM','IMG','VIDEO','AUDIO','LINK','META','BASE'].includes(node.tagName))return '';
+   const children=Array.from(node.childNodes,clean).join('');
+   return allowed.has(node.tagName)?`<${node.tagName.toLowerCase()}>${children}</${node.tagName.toLowerCase()}>`:children;
+ }
+ return Array.from(doc.body.childNodes,clean).join('');
+}
+function visible(){
+ const q=state.query.toLocaleLowerCase('uk');
+ return state.messages.filter(m=>(state.folder==='starred'?m.star&&m.folder!=='trash':m.folder===state.folder)&&(!state.account||m.account===state.account)&&(state.filter==='all'||(state.filter==='unread'?m.unread:!!m.attachment))&&(!q||[m.from,m.subject,m.snippet,m.email].join(' ').toLocaleLowerCase('uk').includes(q)));
+}
+let renderedAccount;
+function nav(){
+ if(!$('#navigation').children.length){
+   $('#navigation').innerHTML=folders.map(([id,icon,label])=>`<button class="side-row" data-folder="${id}" title="Спільні: ${label}"><span data-icon="${icon}"></span><span class="label">${label}</span></button>`).join('');
+   icons($('#navigation'));
+ }
+ if(renderedAccount!==state.account){
+   $('#accounts').innerHTML=['Особиста','Робота'].map((a,i)=>`<button class="side-row" data-account="${a}" title="${a}" aria-expanded="${state.account===a}"><span class="account-mark">${i?'Р':'О'}</span><span class="label">${a}</span><span class="chev" data-icon="chevron"></span></button>${state.account===a?folders.map(([id,icon,label])=>`<button class="side-row" data-account-folder="${id}" title="${a}: ${label}"><span data-icon="${icon}"></span><span class="label">${label}</span></button>`).join(''):''}`).join('');
+   icons($('#accounts'));renderedAccount=state.account;
+ }
+ document.querySelectorAll('[data-folder],[data-account-folder]').forEach(row=>{
+   const personal=row.hasAttribute('data-account-folder'),id=personal?row.dataset.accountFolder:row.dataset.folder;
+   const active=id===state.folder&&(personal?!!state.account:!state.account);
+   row.classList.toggle('active',active);
+   if(active)row.setAttribute('aria-current','page');else row.removeAttribute('aria-current');
+   const count=id==='inbox'?state.messages.filter(m=>m.folder==='inbox'&&m.unread&&(!personal||m.account===state.account)).length:id==='drafts'?state.messages.filter(m=>m.folder==='drafts'&&(!personal||m.account===state.account)).length:0;
+   let badge=row.querySelector('.count');
+   if(count){if(!badge){badge=document.createElement('span');badge.className='count';row.append(badge)}badge.textContent=count}else badge?.remove();
+ });
+}
+function renderList(){
+ const list=visible(),name=folders.find(f=>f[0]===state.folder)[2];
+ $('#folder-title').textContent=name;
+ $('#message-count').textContent=`${state.account||'Усі записи'} · ${list.length} ${list.length===1?'лист':list.length>=2&&list.length<=4?'листи':'листів'}`;
+ $('#messages').innerHTML=list.length?list.map(m=>{let code=extractCode(new DOMParser().parseFromString(m.html,'text/html').body.textContent);return `<button class="message ${m.unread?'unread':''} ${m.id===state.selected?'selected':''}" data-message="${m.id}" aria-label="${esc(m.from)}: ${esc(m.subject)}${m.unread?', непрочитано':''}"><div class="msg-top"><span class="sender">${esc(m.from)}</span><span class="msg-time">${esc(m.time)}</span></div><div class="subject">${esc(m.subject)}</div><div class="snippet">${esc(m.snippet)}</div><div class="msg-flags"><span>${esc(m.account)}</span>${m.star?'<span>· Позначено</span>':''}${m.attachment?'<span>· Вкладення</span>':''}${code?'<span class="tiny-tag code">Код входу</span>':''}</div></button>`}).join(''):'<div class="list-empty">Тут поки немає листів.<br>Спробуйте іншу скриньку або фільтр.</div>';
+}
+function renderReader(){
+ const m=state.messages.find(x=>x.id===state.selected);
+ if(!m){$('#reader').innerHTML='<div class="empty-reader"><span data-icon="mail"></span><div>Виберіть лист, щоб прочитати</div></div>';icons($('#reader'));return}
+ const code=extractCode(new DOMParser().parseFromString(m.html,'text/html').body.textContent);
+ $('#reader').innerHTML=`<div class="reader-actions"><button class="icon-btn" data-action="archive" title="Архівувати" aria-label="Архівувати"><span data-icon="archive"></span></button><button class="icon-btn" data-action="trash" title="До кошика" aria-label="До кошика"><span data-icon="trash"></span></button><div class="tool-sep"></div><button class="icon-btn ${m.star?'active':''}" data-action="star" title="${m.star?'Прибрати позначку':'Позначити'}" aria-label="${m.star?'Прибрати позначку':'Позначити'}"><span data-icon="star"></span></button><button class="icon-btn" data-action="unread" title="Позначити непрочитаним" aria-label="Позначити непрочитаним"><span data-icon="mail"></span></button><div class="spacer"></div><span class="tiny-tag">${esc(m.account)}</span></div>
+ <div class="reader-scroll"><article class="letter"><div class="letter-category">${esc(m.category||'Пошта · '+m.account)}</div><h2>${esc(m.subject)}</h2><div class="person"><div class="avatar">${esc(m.avatar)}</div><div><div class="person-name">${esc(m.from)}</div><div class="person-meta">${esc(m.email)} · кому: мені</div></div><div class="person-date">${esc(m.date)}</div></div><div class="letter-line"></div><div class="privacy"><span data-icon="shield"></span><span>Безпечний перегляд · зовнішній вміст заблоковано</span></div><iframe class="mail-frame" title="Вміст листа" sandbox="" referrerpolicy="no-referrer"></iframe>${m.attachment?`<div class="note">Вкладення: ${esc(m.attachment)} · демонстраційний файл</div>`:''}${code?`<div class="code-card"><div class="code-icon"><span data-icon="code"></span></div><div class="code-info"><strong>Код підтвердження</strong><small>Знайдено в цьому листі · перевірте відправника</small></div><span class="code-value">${esc(code)}</span><button class="icon-btn" data-copy="${esc(code)}" title="Скопіювати код" aria-label="Скопіювати код"><span data-icon="copy"></span></button></div>`:''}<div class="reply-row"><button class="secondary" data-action="reply"><span data-icon="reply"></span>Відповісти</button><button class="secondary" data-action="forward"><span data-icon="forward"></span>Переслати</button></div></article></div>`;
+ const iframe=$('#reader iframe');
+ const dark=document.documentElement.dataset.theme==='dark';
+ iframe.srcdoc=`<!doctype html><html lang="uk"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>body{margin:0;color:${dark?'#f2f0ed':'#34332f'};font:14px/1.75 'Noto Sans',sans-serif;overflow-wrap:anywhere}p{margin:0 0 16px}strong{font-size:18px;letter-spacing:.03em}table{max-width:100%;border-collapse:collapse}td,th{padding:4px}</style></head><body>${safeMail(m.html)}</body></html>`;
+ icons($('#reader'));
+}
+function render(){nav();renderList();renderReader()}
+function selectFolder(folder,account=null){state.folder=folder;state.account=account;state.filter='all';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));state.selected=visible()[0]?.id??null;$('#app').classList.remove('reading');render()}
+let toastTimer;function toast(text){const el=$('#toast');el.textContent=text;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3000)}
+let closeTimer;
+function dialog(content){const o=$('#overlay');clearTimeout(closeTimer);o.classList.remove('closing');o.innerHTML=`<div class="dialog" role="dialog" aria-modal="true">${content}</div>`;o.hidden=false;icons(o);o.querySelector('button,input,textarea')?.focus()}
+function closeDialog(){const o=$('#overlay');if(o.hidden||o.classList.contains('closing'))return;const finish=()=>{o.hidden=true;o.classList.remove('closing');o.innerHTML=''};if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}o.classList.add('closing');closeTimer=setTimeout(finish,320)}
+function accounts(){dialog(`<div class="dialog-head"><div><h2>Додати обліковий запис</h2><p>Уся пошта разом, у знайомому просторі.</p></div><button class="icon-btn" data-action="close" aria-label="Закрити"><span data-icon="close"></span></button></div><div class="dialog-section"><h3>Оберіть постачальника</h3><button class="provider" data-provider="Google"><span class="provider-logo">G</span><span><strong>Google</strong><small>Gmail та Google Workspace</small></span><span data-icon="chevron"></span></button><button class="provider" data-provider="Microsoft"><span class="provider-logo">M</span><span><strong>Microsoft</strong><small>Outlook, Microsoft 365 та Exchange Online</small></span><span data-icon="chevron"></span></button></div><div class="note">Демонстрація: кнопки показують сценарій входу. Справжнє підключення, OAuth та синхронізацію в HTML-прототипі не реалізовано. Не вводьте паролі.</div>`)}
+function settings(){let dark=document.documentElement.dataset.theme==='dark';dialog(`<div class="dialog-head"><div><h2>Налаштування пошти</h2><p>Пошта працює так, як зручно вам.</p></div><button class="icon-btn" data-action="close" aria-label="Закрити"><span data-icon="close"></span></button></div><div class="dialog-section"><h3>Загальні</h3><label class="setting"><span><strong>Темна тема</strong><small>Змінити вигляд прототипу</small></span><input class="switch" type="checkbox" data-setting="theme" ${dark?'checked':''}></label><label class="setting"><span><strong>Працювати у фоні</strong><small>Сценарій: перевіряти пошту після закриття вікна</small></span><input class="switch" type="checkbox" data-setting="background" checked></label><label class="setting"><span><strong>Системні сповіщення</strong><small>Сценарій: показувати нові листи в Glide</small></span><input class="switch" type="checkbox" data-setting="notifications" checked></label><label class="setting"><span><strong>Захист приватності</strong><small>Зовнішні зображення та активний вміст заблоковано</small></span><input class="switch" type="checkbox" checked disabled></label></div><div class="note">Фонова робота, системні сповіщення та інтеграція з обліковими записами показані лише як концепція. Браузерна сторінка не запускає системну службу.</div><div class="dialog-footer"><button class="secondary" data-action="accounts">Облікові записи</button><button class="primary" data-action="close">Готово</button></div>`)}
+function compose(mode='compose'){
+ let m=state.messages.find(x=>x.id===state.selected);let title=mode==='reply'?'Відповісти':mode==='forward'?'Переслати':'Новий лист';
+ dialog(`<div class="dialog-head"><div><h2>${title}</h2><p>Лист залишиться лише в цьому прототипі.</p></div><button class="icon-btn" data-action="close" aria-label="Закрити"><span data-icon="close"></span></button></div><form id="compose-form"><label class="form-field">Кому<input name="to" type="email" required value="${mode==='reply'?esc(m?.email||''):''}" placeholder="name@example.com"></label><label class="form-field">Тема<input name="subject" required value="${mode==='reply'?'Re: '+esc(m?.subject||''):mode==='forward'?'Fwd: '+esc(m?.subject||''):''}" placeholder="Тема листа"></label><label class="form-field">Повідомлення<textarea name="body" required placeholder="Напишіть повідомлення"></textarea></label><div class="dialog-footer"><button type="button" class="secondary" data-action="close">Скасувати</button><button type="submit" class="primary"><span data-icon="send"></span>Надіслати демонстрацію</button></div></form>`);
+}
+function action(name){
+ const m=state.messages.find(x=>x.id===state.selected);
+ if(name==='accounts')return accounts();if(name==='settings')return settings();if(name==='close')return closeDialog();
+ if(['compose','reply','forward'].includes(name))return compose(name);
+ if(name==='back')return $('#app').classList.remove('reading');
+ if(name==='sync')return toast('Це демонстрація: справжньої синхронізації немає');
+ if(!m)return;
+ if(name==='star'){m.star=!m.star;render();toast(m.star?'Лист позначено':'Позначку прибрано')}
+ if(name==='unread'){m.unread=true;render();toast('Позначено непрочитаним')}
+ if(name==='archive'||name==='trash'){m.folder=name;state.selected=visible()[0]?.id??null;render();toast(name==='archive'?'Переміщено в архів':'Переміщено в кошик')}
+}
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('button');if(!btn)return;
+ if(btn.dataset.folder)return selectFolder(btn.dataset.folder);
+ if(btn.dataset.accountFolder)return selectFolder(btn.dataset.accountFolder,state.account);
+ if(btn.dataset.account)return selectFolder('inbox',btn.dataset.account);
+ if(btn.dataset.filter){state.filter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b===btn));renderList();return}
+ if(btn.dataset.message){
+   let m=state.messages.find(x=>x.id===Number(btn.dataset.message));state.selected=m.id;m.unread=false;
+   document.querySelectorAll('.message.selected').forEach(row=>row.classList.remove('selected'));
+   btn.classList.add('selected');btn.classList.remove('unread');btn.setAttribute('aria-label',`${m.from}: ${m.subject}`);
+   if(state.filter==='unread')btn.remove();
+   document.querySelectorAll('[data-folder="inbox"],[data-account-folder="inbox"]').forEach(row=>{
+     const account=row.hasAttribute('data-account-folder')?state.account:null;
+     const count=state.messages.filter(item=>item.folder==='inbox'&&item.unread&&(!account||item.account===account)).length;
+     let badge=row.querySelector('.count');
+     if(count){if(!badge){badge=document.createElement('span');badge.className='count';row.append(badge)}badge.textContent=count}else badge?.remove();
+   });
+   const n=visible().length;
+   $('#message-count').textContent=`${state.account||'Усі записи'} · ${n} ${n===1?'лист':n>=2&&n<=4?'листи':'листів'}`;
+   if(!n)$('#messages').innerHTML='<div class="list-empty">Тут поки немає листів.<br>Спробуйте іншу скриньку або фільтр.</div>';
+   $('#app').classList.add('reading');renderReader();return;
+ }
+ if(btn.dataset.provider){closeDialog();return toast(`${btn.dataset.provider}: вхід доступний лише в майбутньому додатку`)}
+ if(btn.dataset.copy){try{await navigator.clipboard.writeText(btn.dataset.copy);toast('Код скопійовано')}catch{toast('Не вдалося скопіювати код; виділіть його вручну')}return}
+ if(btn.dataset.action)action(btn.dataset.action);
+});
+$('#search').addEventListener('input',e=>{state.query=e.target.value;renderList()});
+document.addEventListener('change',e=>{if(e.target.dataset.setting==='theme'){document.documentElement.dataset.theme=e.target.checked?'dark':'light';renderReader()}else if(e.target.dataset.setting)toast('Налаштування показано лише для демонстрації')});
+document.addEventListener('submit',e=>{if(e.target.id!=='compose-form')return;e.preventDefault();const f=new FormData(e.target);const body=String(f.get('body'));state.messages.unshift({id:Date.now(),from:'Ви',email:'you@example.com',avatar:'В',subject:String(f.get('subject')),time:'Зараз',date:'Щойно',snippet:body,html:`<p>${esc(body).replace(/\n/g,'<br>')}</p>`,unread:false,star:false,folder:'sent',account:'Особиста'});closeDialog();selectFolder('sent');toast('Демонстраційний лист додано до надісланих')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden)closeDialog();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#search').focus()}});
+$('#overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeDialog()});
+icons($('#app'));render();
+</script>
+</body>
+</html>

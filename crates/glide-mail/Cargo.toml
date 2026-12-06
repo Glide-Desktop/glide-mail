@@ -11,6 +11,8 @@ description = "A native mail client for the Glide desktop"
 glide-sdk.workspace = true
 mail-parser.workspace = true
 regex.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
 
 [lints]
 workspace = true

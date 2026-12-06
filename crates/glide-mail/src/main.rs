@@ -1,6 +1,5 @@
 mod message;
-
-use std::path::PathBuf;
+mod store;
 
 use glide_sdk::chooser::{self, Ask, Chosen, Purpose};
 use glide_sdk::iced::widget::{Space, column, container, row, scrollable};
@@ -8,30 +7,36 @@ use glide_sdk::prelude::*;
 use glide_sdk::widget::{self as ui, SidebarItem};
 use glide_sdk::{Chrome, iced};
 
-use message::Mail;
+use store::{Folder, Store, StoredMail};
 
 #[derive(Debug, Clone)]
 enum Event {
     Open,
     Chosen(Chosen),
-    Loaded(Vec<Result<Mail, String>>),
-    Select(usize),
+    Loaded(Result<Vec<StoredMail>, String>),
+    Select(i64),
+    Folder(Folder),
+    Move(i64, Folder),
     Search(String),
     CopyCode(String),
 }
 
-#[derive(Default)]
 struct MailApp {
-    messages: Vec<Mail>,
-    selected: Option<usize>,
+    messages: Vec<StoredMail>,
+    selected: Option<i64>,
     search: String,
+    folder: Folder,
+    busy: bool,
 }
 
 impl App for MailApp {
     type Message = Event;
 
     fn new(_: &mut Shell<Event>) -> (Self, Task<Event>) {
-        (Self::default(), Task::none())
+        (
+            Self { messages: Vec::new(), selected: None, search: String::new(), folder: Folder::Inbox, busy: true },
+            load(|_| Ok(())),
+        )
     }
 
     fn title(&self, shell: &Shell<Event>) -> String {
@@ -39,12 +44,19 @@ impl App for MailApp {
     }
 
     fn toolbar<'a>(&'a self, shell: &'a Shell<Event>) -> Vec<Element<'a, Event>> {
-        vec![ui::primary(shell.paint(), shell.t("Відкрити листи", "Open messages"), Event::Open)]
+        if self.busy {
+            vec![ui::busy_label(shell.paint(), shell.t("Завантаження…", "Loading…"))]
+        } else {
+            vec![ui::primary(shell.paint(), shell.t("Імпортувати листи", "Import messages"), Event::Open)]
+        }
     }
 
     fn update(&mut self, event: Event, shell: &mut Shell<Event>) -> Task<Event> {
         match event {
             Event::Open => {
+                if self.busy {
+                    return Task::none();
+                }
                 let ask = Ask {
                     purpose: Purpose::Open,
                     title: shell.t("Відкрити листи", "Open messages").into(),
@@ -56,25 +68,33 @@ impl App for MailApp {
                     Event::Chosen(result.unwrap_or_else(|error| Chosen::Failed(error.to_string())))
                 });
             }
-            Event::Chosen(Chosen::Paths(paths)) => return load(paths),
+            Event::Chosen(Chosen::Paths(paths)) => {
+                self.busy = true;
+                return load(move |store| store.import(&paths));
+            }
             Event::Chosen(Chosen::Failed(error)) => shell.toast(error),
             Event::Chosen(Chosen::Cancelled) => {}
-            Event::Loaded(results) => {
-                for result in results {
-                    match result {
-                        Ok(mail) => {
-                            if !self.messages.iter().any(|existing| existing.path == mail.path) {
-                                self.messages.push(mail);
-                            }
-                        }
-                        Err(error) => shell.toast(error),
-                    }
+            Event::Loaded(result) => {
+                self.busy = false;
+                match result {
+                    Ok(messages) => self.messages = messages,
+                    Err(error) => shell.toast(error),
                 }
-                if self.selected.is_none() && !self.messages.is_empty() {
-                    self.selected = Some(0);
+                if !self.messages.iter().any(|item| Some(item.id) == self.selected && item.folder == self.folder) {
+                    self.selected = self.messages.iter().find(|item| item.folder == self.folder).map(|item| item.id);
                 }
             }
-            Event::Select(index) => self.selected = Some(index),
+            Event::Select(id) => self.selected = Some(id),
+            Event::Folder(folder) => {
+                self.folder = folder;
+                self.selected = self.messages.iter().find(|item| item.folder == folder).map(|item| item.id);
+            }
+            Event::Move(id, folder) => {
+                if !self.busy {
+                    self.busy = true;
+                    return load(move |store| store.move_to(id, folder));
+                }
+            }
             Event::Search(query) => self.search = query,
             Event::CopyCode(code) => return iced::clipboard::write(code),
         }
@@ -88,16 +108,26 @@ impl App for MailApp {
                 .padding([SP4, SP2])
                 .into(),
         ];
-        navigation.push(
-            SidebarItem::new(paint, shell.t("Локальні листи", "Local messages"))
-                .glyph(Icon::File)
-                .selected(true)
-                .current(true)
-                .on_press(Some(Event::Search(String::new())))
-                .into(),
-        );
+        for (folder, label) in
+            [(Folder::Inbox, shell.t("Вхідні", "Inbox")), (Folder::Archive, shell.t("Архів", "Archive"))]
+        {
+            navigation.push(
+                SidebarItem::new(paint, label)
+                    .glyph(Icon::Folder)
+                    .selected(self.folder == folder)
+                    .current(self.folder == folder)
+                    .on_press(Some(Event::Folder(folder)))
+                    .into(),
+            );
+        }
         let sidebar = ui::sidebar(paint, 208.0, navigation);
-        let heading = ui::text(shell.t("Локальні листи", "Local messages"), TextStyle::T2);
+        let heading = ui::text(
+            match self.folder {
+                Folder::Inbox => shell.t("Вхідні", "Inbox"),
+                Folder::Archive => shell.t("Архів", "Archive"),
+            },
+            TextStyle::T2,
+        );
         let search = ui::search_field(
             paint,
             shell.t("Пошук", "Search"),
@@ -107,24 +137,28 @@ impl App for MailApp {
         );
         let query = self.search.to_lowercase();
         let mut items = column![heading, search].spacing(SP3).padding(SP4);
-        for (index, mail) in self.messages.iter().enumerate().filter(|(_, mail)| mail.matches(&query)) {
+        for item in self.messages.iter().filter(|item| item.folder == self.folder && item.mail.matches(&query)) {
             items = items.push(
-                SidebarItem::new(paint, mail.subject.clone())
-                    .selected(self.selected == Some(index))
-                    .current(self.selected == Some(index))
-                    .on_press(Some(Event::Select(index))),
+                SidebarItem::new(paint, item.mail.subject.clone())
+                    .selected(self.selected == Some(item.id))
+                    .current(self.selected == Some(item.id))
+                    .on_press(Some(Event::Select(item.id))),
             );
         }
         let list = container(scrollable(items).height(Fill)).width(300).height(Fill);
-        let reader: Element<'_, Event> = match self.selected.and_then(|index| self.messages.get(index)) {
+        let reader: Element<'_, Event> = match self
+            .selected
+            .and_then(|id| self.messages.iter().find(|item| item.id == id))
+        {
             None => ui::empty_state(
                 paint,
                 Icon::File,
                 shell.t("Відкрийте лист", "Open a message"),
                 shell.t("Виберіть файл .eml, щоб прочитати його локально.", "Choose an .eml file to read it locally."),
-                Some(ui::primary(paint, shell.t("Відкрити листи", "Open messages"), Event::Open)),
+                (!self.busy).then(|| ui::primary(paint, shell.t("Імпортувати листи", "Import messages"), Event::Open)),
             ),
-            Some(mail) => {
+            Some(item) => {
+                let mail = &item.mail;
                 let mut content = column![
                     ui::text(mail.subject.clone(), TextStyle::T1),
                     ui::text(mail.from.clone(), TextStyle::HEAD),
@@ -142,6 +176,13 @@ impl App for MailApp {
                 ]
                 .spacing(SP4)
                 .padding(SP5);
+                if !self.busy {
+                    let (label, target) = match item.folder {
+                        Folder::Inbox => (shell.t("Архівувати", "Archive"), Folder::Archive),
+                        Folder::Archive => (shell.t("Повернути у вхідні", "Move to inbox"), Folder::Inbox),
+                    };
+                    content = content.push(ui::secondary(paint, label, Event::Move(item.id, target)));
+                }
                 if let Some(code) = &mail.code {
                     content = content.push(ui::secondary(
                         paint,
@@ -165,15 +206,19 @@ impl App for MailApp {
     }
 }
 
-fn load(paths: Vec<PathBuf>) -> Task<Event> {
+fn load(operation: impl FnOnce(&mut Store) -> Result<(), String> + Send + 'static) -> Task<Event> {
     let (sender, receiver) = iced::futures::channel::oneshot::channel();
     let result = std::thread::Builder::new().name("glide-mail-load".into()).spawn(move || {
-        let _ = sender.send(paths.into_iter().map(|path| Mail::open(&path)).collect());
+        let result = Store::open().and_then(|mut store| {
+            operation(&mut store)?;
+            store.load()
+        });
+        let _ = sender.send(result);
     });
     if let Err(error) = result {
-        return Task::done(Event::Loaded(vec![Err(error.to_string())]));
+        return Task::done(Event::Loaded(Err(error.to_string())));
     }
-    Task::perform(receiver, |result| Event::Loaded(result.unwrap_or_else(|error| vec![Err(error.to_string())])))
+    Task::perform(receiver, |result| Event::Loaded(result.unwrap_or_else(|error| Err(error.to_string()))))
 }
 
 fn main() -> iced::Result {

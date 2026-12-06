@@ -4,7 +4,11 @@ Native mail client for the Glide desktop, built with `glide-sdk` and Meridian.
 
 ## Current status
 
-Early development: open local RFC 822 / `.eml` files using the file chooser.
+Early development: import local RFC 822 / `.eml` files using the file chooser.
+Messages are stored locally in `$XDG_DATA_HOME/glide-mail/mail.sqlite3`
+(or `~/.local/share/glide-mail/mail.sqlite3`), with private filesystem
+permissions. The database is not encrypted. Imported files are copied, not moved;
+identical files are imported only once. Inbox and archive survive restarts.
 Messages are displayed as plain text; HTML, remote images, scripts, links and
 attachments are not rendered or executed. Nothing is uploaded or sent.
 

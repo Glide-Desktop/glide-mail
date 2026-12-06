@@ -6,7 +6,6 @@ const MAX_BYTES: u64 = 8 * 1024 * 1024;
 
 #[derive(Clone, Debug)]
 pub struct Mail {
-    pub path: PathBuf,
     pub subject: String,
     pub from: String,
     pub address: String,
@@ -15,22 +14,22 @@ pub struct Mail {
 }
 
 impl Mail {
-    pub fn open(path: &Path) -> Result<Self, String> {
+    pub fn read(path: &Path) -> Result<Vec<u8>, String> {
         let file = std::fs::File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
         let mut bytes = Vec::new();
         file.take(MAX_BYTES + 1).read_to_end(&mut bytes).map_err(|error| format!("{}: {error}", path.display()))?;
         if bytes.len() as u64 > MAX_BYTES {
             return Err(format!("{}: message exceeds 8 MiB", path.display()));
         }
-        Self::parse(path.to_owned(), &bytes).ok_or_else(|| format!("{}: invalid email", path.display()))
+        Self::parse(path.to_owned(), &bytes).ok_or_else(|| format!("{}: invalid email", path.display()))?;
+        Ok(bytes)
     }
 
-    fn parse(path: PathBuf, bytes: &[u8]) -> Option<Self> {
+    pub(crate) fn parse(_path: PathBuf, bytes: &[u8]) -> Option<Self> {
         let message = mail_parser::MessageParser::default().parse(bytes)?;
         let sender = message.from().and_then(|addresses| addresses.first());
         let body = message.body_text(0).map_or_else(String::new, |body| body.into_owned());
         Some(Self {
-            path,
             subject: message.subject().unwrap_or("(no subject)").to_owned(),
             from: sender
                 .and_then(|sender| sender.name().or_else(|| sender.address()))

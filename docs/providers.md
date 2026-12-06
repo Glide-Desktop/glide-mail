@@ -21,7 +21,13 @@ else's credentials or claim a test registration is a production integration.
 an ephemeral IPv4 loopback callback, generates fresh PKCE and state values, and
 validates one callback. `oauth::TokenStore` uses the default Secret Service
 collection with encrypted D-Bus sessions. These are building blocks only:
-authorization-code exchange, token refresh, provider account verification,
+authorization-code exchange and refresh use fixed provider HTTPS endpoints,
+PKCE and public client IDs, with redirects disabled. If a refresh response
+rotates the refresh token, the caller must persist the replacement in Secret
+Service before using the new access token. A response without a replacement
+leaves the existing refresh token intact. If storage fails, retain the returned
+replacement in memory for retry and report failure; the old token may already
+have been revoked. Provider account verification,
 account creation, UI wiring and provider registrations are not implemented.
 The callback carries an authorization code in the browser URL as required by
 the loopback OAuth flow; never log that URL or show it in the application.

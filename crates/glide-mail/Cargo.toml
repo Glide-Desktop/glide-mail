@@ -12,6 +12,7 @@ glide-sdk.workspace = true
 mail-parser.workspace = true
 oauth2.workspace = true
 regex.workspace = true
+reqwest.workspace = true
 rusqlite.workspace = true
 secret-service.workspace = true
 sha2.workspace = true

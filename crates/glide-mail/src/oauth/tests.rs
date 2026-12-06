@@ -52,6 +52,8 @@ fn loopback_callback_returns_grant_and_never_echoes_secrets() {
     });
     let grant = pending.finish(Duration::from_secs(3)).unwrap();
     assert_eq!(grant.code.secret(), "test-code");
+    assert_eq!(grant.provider, Provider::Microsoft);
+    assert_eq!(grant.client_id, "test-client");
     let response = client.join().unwrap();
     assert!(response.starts_with("HTTP/1.1 200"));
     assert!(!response.contains("test-code"));

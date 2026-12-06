@@ -12,6 +12,9 @@ use tiny_http::{Header, Method, Response, Server, StatusCode};
 use url::Url;
 use zeroize::Zeroizing;
 
+mod token;
+pub use token::{Tokens, refresh};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Provider {
     Google,
@@ -30,6 +33,13 @@ impl Provider {
         match self {
             Self::Google => "https://accounts.google.com/o/oauth2/v2/auth",
             Self::Microsoft => "https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
+        }
+    }
+
+    fn token_endpoint(self) -> &'static str {
+        match self {
+            Self::Google => "https://oauth2.googleapis.com/token",
+            Self::Microsoft => "https://login.microsoftonline.com/common/oauth2/v2.0/token",
         }
     }
 
@@ -59,13 +69,17 @@ pub struct PendingAuthorization {
     redirect_url: String,
     csrf: CsrfToken,
     verifier: PkceCodeVerifier,
+    provider: Provider,
+    client_id: String,
 }
 
 /// The values are secret and must be sent only to the selected provider's token endpoint.
 pub struct AuthorizationGrant {
-    pub code: AuthorizationCode,
-    pub verifier: PkceCodeVerifier,
-    pub redirect_url: String,
+    code: AuthorizationCode,
+    verifier: PkceCodeVerifier,
+    redirect_url: String,
+    provider: Provider,
+    client_id: String,
 }
 
 impl PendingAuthorization {
@@ -90,7 +104,7 @@ impl PendingAuthorization {
             request = request.add_extra_param("access_type", "offline");
         }
         let (authorization_url, csrf) = request.url();
-        Ok(Self { server, authorization_url, redirect_url, csrf, verifier })
+        Ok(Self { server, authorization_url, redirect_url, csrf, verifier, provider, client_id: client_id.to_owned() })
     }
 
     /// Launch the desktop's browser, not an embedded web view.
@@ -122,7 +136,13 @@ impl PendingAuthorization {
             response.add_header(Header::from_bytes(name, value).expect("static header is valid"));
         }
         let _ = request.respond(response);
-        result.map(|code| AuthorizationGrant { code, verifier: self.verifier, redirect_url: self.redirect_url })
+        result.map(|code| AuthorizationGrant {
+            code,
+            verifier: self.verifier,
+            redirect_url: self.redirect_url,
+            provider: self.provider,
+            client_id: self.client_id,
+        })
     }
 }
 

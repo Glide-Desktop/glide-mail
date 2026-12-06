@@ -9,6 +9,7 @@ depends=(glibc gcc-libs libglvnd vulkan-icd-loader wayland libxkbcommon hicolor-
 optdepends=(
     'xdg-desktop-portal-glide: native file chooser'
     'glide-files: fallback file chooser'
+    'org.freedesktop.secrets: secure OAuth refresh-token storage'
 )
 makedepends=(git cargo pkgconf)
 options=(!lto !debug)

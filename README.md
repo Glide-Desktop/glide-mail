@@ -14,7 +14,7 @@ folders. Existing local messages migrate into that account automatically.
 Messages are displayed as plain text; HTML, remote images, scripts, links and
 attachments are not rendered or executed. Nothing is uploaded or sent.
 
-Google and Microsoft sign-in, IMAP/SMTP, persistence, background sync,
+Google and Microsoft sign-in, IMAP/SMTP, remote synchronization,
 notifications, composing, and a full HTML mail renderer are not implemented
 yet. This is not ready to replace a mail client.
 

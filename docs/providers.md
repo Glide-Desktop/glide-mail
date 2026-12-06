@@ -13,9 +13,18 @@ not content. The current digest deduplication applies only to local file imports
 
 Use the system browser for OAuth 2.0 authorization code with PKCE and state
 validation. Store refresh tokens in the system secret service, never in SQLite,
-logs, URLs retained in history, or the UI. Google and Microsoft need separately
+logs, or the UI. Google and Microsoft need separately
 registered applications and provider-approved mail scopes. Do not ship somebody
 else's credentials or claim a test registration is a production integration.
+
+`oauth::PendingAuthorization` prepares a provider-specific browser URL, binds
+an ephemeral IPv4 loopback callback, generates fresh PKCE and state values, and
+validates one callback. `oauth::TokenStore` uses the default Secret Service
+collection with encrypted D-Bus sessions. These are building blocks only:
+authorization-code exchange, token refresh, provider account verification,
+account creation, UI wiring and provider registrations are not implemented.
+The callback carries an authorization code in the browser URL as required by
+the loopback OAuth flow; never log that URL or show it in the application.
 
 Background sync belongs in a separate user service with explicit lifecycle,
 network error handling and system notifications; closing the window must not

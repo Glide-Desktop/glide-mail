@@ -10,9 +10,15 @@ description = "A native mail client for the Glide desktop"
 [dependencies]
 glide-sdk.workspace = true
 mail-parser.workspace = true
+oauth2.workspace = true
 regex.workspace = true
 rusqlite.workspace = true
+secret-service.workspace = true
 sha2.workspace = true
+subtle.workspace = true
+tiny_http.workspace = true
+url.workspace = true
+zeroize.workspace = true
 
 [lints]
 workspace = true
